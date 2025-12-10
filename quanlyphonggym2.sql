@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 08, 2025 at 03:52 AM
+-- Generation Time: Dec 10, 2025 at 05:31 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -103,10 +103,9 @@ CREATE TABLE `memberships` (
 
 INSERT INTO `memberships` (`id`, `member_id`, `package_id`, `start_date`, `end_date`, `pt_remaining`, `payment_status`, `created_at`, `updated_at`) VALUES
 (1, 1, 4, '2025-12-08', '2026-12-08', 4, 'Đã thanh toán', '2025-12-08 00:43:08', '2025-12-08 00:43:08'),
-(2, 2, 2, '2024-12-01', '2025-03-01', 8, 'Đã thanh toán', '2025-12-08 00:43:08', '2025-12-08 00:43:08'),
-(3, 3, 3, '2024-10-15', '2025-04-15', 12, 'Chưa thanh toán', '2025-12-08 00:43:08', '2025-12-08 00:43:08'),
-(4, 4, 4, '2024-01-01', '2025-01-01', 24, 'Đã thanh toán', '2025-12-08 00:43:08', '2025-12-08 00:43:08'),
-(5, 2, 1, '2025-12-08', '2026-01-08', 0, 'Đã thanh toán', '2025-12-08 02:51:48', '2025-12-08 02:51:48');
+(6, 2, 1, '2025-12-08', '2025-11-01', 0, 'Đã thanh toán', '2025-12-08 09:45:51', '2025-12-08 09:48:12'),
+(7, 3, 1, '2025-12-08', '2025-11-01', 0, 'Đã thanh toán', '2025-12-08 09:50:27', '2025-12-08 09:50:59'),
+(8, 4, 1, '2025-12-08', '2026-01-08', 0, 'Đã thanh toán', '2025-12-08 10:56:45', '2025-12-08 10:56:45');
 
 -- --------------------------------------------------------
 
@@ -131,9 +130,9 @@ CREATE TABLE `membership_history` (
 
 INSERT INTO `membership_history` (`id`, `member_id`, `package_id`, `start_date`, `end_date`, `payment_id`, `action`, `created_at`) VALUES
 (1, 1, 2, '2025-12-08', '2026-03-08', 1, 'purchase', '2025-12-08 01:38:31'),
-(2, 1, 1, '2025-12-08', '2026-01-08', 2, 'purchase', '2025-12-08 02:09:30'),
-(3, 1, 4, '2025-12-08', '2026-12-08', 3, 'purchase', '2025-12-08 02:09:53'),
-(4, 2, 1, '2025-12-08', '2026-01-08', 4, 'renew', '2025-12-08 02:51:48');
+(5, 2, 1, '2025-12-08', '2025-12-01', 5, 'purchase', '2025-12-08 09:45:51'),
+(6, 3, 1, '2025-12-08', '2026-01-08', 6, 'purchase', '2025-12-08 09:50:27'),
+(7, 4, 1, '2025-12-08', '2026-01-08', 7, 'purchase', '2025-12-08 10:56:45');
 
 -- --------------------------------------------------------
 
@@ -200,7 +199,10 @@ INSERT INTO `payments` (`id`, `member_id`, `package_id`, `amount`, `payment_date
 (1, 1, 2, 800000.00, '2025-12-08 08:38:31', 'cash', 'completed', 'Purchase package'),
 (2, 1, 1, 300000.00, '2025-12-08 09:09:30', 'cash', 'completed', 'Purchase package'),
 (3, 1, 4, 2800000.00, '2025-12-08 09:09:53', 'cash', 'completed', 'Purchase package'),
-(4, 2, 1, 300000.00, '2025-12-08 09:51:48', 'cash', 'completed', 'Renew package');
+(4, 2, 1, 300000.00, '2025-12-08 09:51:48', 'cash', 'completed', 'Renew package'),
+(5, 2, 1, 300000.00, '2025-12-08 16:45:51', 'cash', 'completed', 'Purchase package'),
+(6, 3, 1, 300000.00, '2025-12-08 16:50:27', 'cash', 'completed', 'Purchase package'),
+(7, 4, 1, 300000.00, '2025-12-08 17:56:45', 'cash', 'completed', 'Purchase package');
 
 -- --------------------------------------------------------
 
@@ -256,6 +258,13 @@ CREATE TABLE `schedules` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp() COMMENT 'Ngày tạo'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Bảng quản lý lịch tập';
 
+--
+-- Dumping data for table `schedules`
+--
+
+INSERT INTO `schedules` (`id`, `member_id`, `trainer_id`, `schedule_date`, `schedule_time`, `duration`, `exercises`, `notes`, `completed`, `created_at`) VALUES
+(1, 4, 3, '2025-12-08', '09:00:00', 60, 'dsvdvs', 'sdfds', 0, '2025-12-08 10:56:53');
+
 -- --------------------------------------------------------
 
 --
@@ -303,10 +312,10 @@ CREATE TABLE `trainers` (
 --
 
 INSERT INTO `trainers` (`id`, `name`, `phone`, `email`, `specialization`, `experience_years`, `students_count`, `status`, `created_at`) VALUES
-(1, 'Phạm Minh Đức', '0901234567', 'phamminhduc@gym.com', 'Tập lực', 5, 8, 'Hoạt động', '2025-12-08 00:43:08'),
-(2, 'Đỗ Thị Hương', '0912345678', 'dothihuong@gym.com', 'Yoga', 3, 6, 'Hoạt động', '2025-12-08 00:43:08'),
-(3, 'Bùi Văn Hùng', '0923456789', 'buivanhung@gym.com', 'Cardio', 7, 10, 'Hoạt động', '2025-12-08 00:43:08'),
-(4, 'Ngô Thị Linh', '0934567890', 'ngothilinh@gym.com', 'Đa năng', 4, 7, 'Hoạt động', '2025-12-08 00:43:08');
+(1, 'Phạm Minh Đức', '0901234567', 'phamminhduc@gym.com', 'Tập lực', 5, 0, 'Hoạt động', '2025-12-08 00:43:08'),
+(2, 'Đỗ Thị Hương', '0912345678', 'dothihuong@gym.com', 'Yoga', 3, 0, 'Hoạt động', '2025-12-08 00:43:08'),
+(3, 'Bùi Văn Hùng', '0923456789', 'buivanhung@gym.com', 'Cardio', 7, 1, 'Hoạt động', '2025-12-08 00:43:08'),
+(4, 'Ngô Thị Linh', '0934567890', 'ngothilinh@gym.com', 'Đa năng', 4, 0, 'Hoạt động', '2025-12-08 00:43:08');
 
 --
 -- Indexes for dumped tables
@@ -425,13 +434,13 @@ ALTER TABLE `members`
 -- AUTO_INCREMENT for table `memberships`
 --
 ALTER TABLE `memberships`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `membership_history`
 --
 ALTER TABLE `membership_history`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `membership_packages`
@@ -449,7 +458,7 @@ ALTER TABLE `notifications`
 -- AUTO_INCREMENT for table `payments`
 --
 ALTER TABLE `payments`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `recurring_schedules`
@@ -461,7 +470,7 @@ ALTER TABLE `recurring_schedules`
 -- AUTO_INCREMENT for table `schedules`
 --
 ALTER TABLE `schedules`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `services`
