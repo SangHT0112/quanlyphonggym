@@ -13,7 +13,7 @@
         <!-- Sidebar -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
-                <h3>💪 PowerGym</h3>
+                <h3>💪 Quản lý phòng gym</h3>
             </div>
 
             <!-- Main Menu -->
@@ -21,7 +21,7 @@
                 <div class="sidebar-section-title">Menu Chính</div>
                 <ul class="sidebar-menu">
                     <li><a href="/index.php"><i class="fas fa-home"></i> <span>Tổng quan</span></a></li>
-                    <li><a href="/members.php"><i class="fas fa-users"></i> <span>Hội viên</span></a></li>
+                    <li><a href="/members.php"><i class="fas fa-users"></i> <span>Đăng ký tập</span></a></li>
                     <li><a href="/trainers.php"><i class="fas fa-dumbbell"></i> <span>PT</span></a></li>
                     <li><a href="/schedules.php"><i class="fas fa-calendar"></i> <span>Lịch tập</span></a></li>
                     <li><a href="/reports.php"><i class="fas fa-chart-bar"></i> <span>Báo cáo</span></a></li>
@@ -54,7 +54,7 @@
             <button class="navbar-toggle" id="sidebarToggle" title="Toggle Sidebar">
                 <i class="fas fa-bars"></i>
             </button>
-            <div class="navbar-brand">PowerGym Admin</div>
+            <div class="navbar-brand">Gym Admin</div>
             <div class="navbar-spacer"></div>
             <div class="navbar-menu">
                 <span style="color: #6b7280;">👤 Admin</span>

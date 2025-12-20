@@ -264,7 +264,7 @@ if (isset($_GET['edit']) && $_GET['edit']) {
     exit;
 }
 
-$pageTitle = 'Quản lý Hội viên';
+$pageTitle = 'Quản lý đăng ký luyện tập';
 include __DIR__ . '/app/views/layouts/header.php';
 
 $allMembers = $memberModel->getAll();
@@ -361,7 +361,7 @@ $allTrainers = $trainersStmt->fetchAll(PDO::FETCH_ASSOC);
 <!-- Page Header -->
 <div class="page-header">
     <div>
-        <h1>👥 Quản lý Hội viên</h1>
+        <h1>👥 Quản lý đăng ký luyện tập</h1>
         <p class="text-gray-600">Tổng cộng: <strong><?php echo count($members); ?></strong> hội viên</p>
     </div>
     <button class="btn btn-primary" id="addButton" type="button">
@@ -522,32 +522,7 @@ $allTrainers = $trainersStmt->fetchAll(PDO::FETCH_ASSOC);
                 <input type="email" name="email" class="form-control" placeholder="email@example.com">
             </div>
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label class="form-label">Loại gói tập</label>
-                    <select name="package_id" id="addPackageSelect" class="form-control">
-                        <option value="">Không chọn</option>
-                        <?php foreach ($packages as $p): ?>
-                            <option value="<?php echo $p['id']; ?>" data-duration="<?php echo $p['duration_months']; ?>"><?php echo htmlspecialchars($p['name']); ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Số buổi PT</label>
-                    <input type="number" name="pt_sessions" class="form-control" value="0" min="0">
-                </div>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label class="form-label">Ngày bắt đầu</label>
-                    <input type="date" name="start_date" class="form-control" value="<?php echo date('Y-m-d'); ?>">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Ngày kết thúc</label>
-                    <input type="date" name="end_date" class="form-control">
-                </div>
-            </div>
+         
 
             <div class="form-group">
                 <label class="form-label">Trạng thái thanh toán</label>

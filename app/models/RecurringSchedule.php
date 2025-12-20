@@ -1,5 +1,5 @@
 <?php
-// app/models/RecurringSchedule.php
+// app/models/RecurringSchedule.php (updated)
 class RecurringSchedule {
     private $pdo;
 
@@ -28,16 +28,16 @@ class RecurringSchedule {
         if (empty($proposedDays)) return false;
         $dayConditions = [];
         foreach ($proposedDays as $day) {
-            $dayConditions[] = "day_{$day}_active = 1";
+            $dayConditions[] = "JSON_CONTAINS(days_of_week, JSON_QUOTE(?))"; // Use JSON_CONTAINS for array
         }
         $dayWhere = implode(' OR ', $dayConditions);
+        $params = array_merge([$trainerId, $time, $endDate, $startDate], $proposedDays);
 
         $sql = "SELECT COUNT(*) FROM recurring_schedules 
                 WHERE trainer_id = ? AND schedule_time = ? AND status = 'Hoạt động' 
-                AND ({$dayWhere}) 
-                AND (start_date <= ? AND end_date >= ?)";
+                AND (start_date <= ? AND end_date >= ?) AND ({$dayWhere})";
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([$trainerId, $time, $endDate, $startDate]);
+        $stmt->execute($params);
         return $stmt->fetchColumn() > 0;
     }
 
@@ -76,27 +76,28 @@ class RecurringSchedule {
             return $recurring;
         }
 
-        // Expand to flat schedules (generate dates based on days_of_week)
+        // Expand to flat schedules
         $flatSchedules = [];
         foreach ($recurring as $rs) {
-            $daysOfWeek = json_decode($rs['days_of_week'], true); // Parse JSON array [1,2,3...]
+            $daysOfWeek = json_decode($rs['days_of_week'], true) ?? [];
             $startDate = new DateTime($rs['start_date']);
             $endDate = new DateTime($rs['end_date']);
             $currentDate = clone $startDate;
 
             while ($currentDate <= $endDate) {
-                $dayNum = (int) $currentDate->format('N'); // 1=CN, 2=T2, ..., 7=T7
+                $dayNum = (int) $currentDate->format('N');
                 if (in_array($dayNum, $daysOfWeek)) {
                     $flatSchedules[] = [
                         'id' => $rs['id'],
-                        'recurring_id' => $rs['id'], // Để phân biệt
+                        'recurring_id' => $rs['id'],
                         'member_name' => $rs['member_name'],
+                        'trainer_name' => '', // Need to add in query if needed
                         'schedule_date' => $currentDate->format('Y-m-d'),
                         'schedule_time' => $rs['schedule_time'],
                         'duration' => $rs['duration_minutes'],
                         'exercises' => $rs['exercises'],
                         'notes' => $rs['notes'],
-                        'type' => 'Recurring' // Để biết là lịch lặp
+                        'type' => 'Recurring'
                     ];
                 }
                 $currentDate->modify('+1 day');
@@ -104,4 +105,64 @@ class RecurringSchedule {
         }
         return $flatSchedules;
     }
+
+    public function getAll() {
+        $stmt = $this->pdo->prepare("
+            SELECT rs.*, m.name as member_name, t.name as trainer_name 
+            FROM recurring_schedules rs 
+            LEFT JOIN members m ON rs.member_id = m.id 
+            LEFT JOIN trainers t ON rs.trainer_id = t.id
+            WHERE rs.status = 'Hoạt động' 
+            ORDER BY rs.start_date DESC
+        ");
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getAllExpanded() {
+        $recurring = $this->getAll();
+        $flatSchedules = [];
+        foreach ($recurring as $rs) {
+            $daysOfWeek = json_decode($rs['days_of_week'], true) ?? [];
+            $startDate = new DateTime($rs['start_date']);
+            $endDate = new DateTime($rs['end_date']);
+            $currentDate = clone $startDate;
+
+            while ($currentDate <= $endDate) {
+                $dayNum = (int) $currentDate->format('N');
+                if (in_array($dayNum, $daysOfWeek)) {
+                    $flatSchedules[] = [
+                        'recurring_id' => $rs['id'],
+                        'member_name' => $rs['member_name'],
+                        'trainer_name' => $rs['trainer_name'],
+                        'schedule_date' => $currentDate->format('Y-m-d'),
+                        'schedule_time' => $rs['schedule_time'],
+                        'duration' => $rs['duration_minutes'],
+                        'exercises' => $rs['exercises'],
+                        'notes' => $rs['notes'],
+                        'type' => 'Recurring'
+                    ];
+                }
+                $currentDate->modify('+1 day');
+            }
+        }
+        return $flatSchedules;
+    }
+
+    public function update($id, $data) {
+        $sql = "UPDATE recurring_schedules SET member_id = ?, trainer_id = ?, days_of_week = ?, schedule_time = ?, duration_minutes = ?, start_date = ?, end_date = ?, exercises = ?, notes = ? WHERE id = ? AND status = 'Hoạt động'";
+        $stmt = $this->pdo->prepare($sql);
+        return $stmt->execute([
+            $data['member_id'], $data['trainer_id'], json_encode($data['days_of_week']),
+            $data['schedule_time'], $data['duration_minutes'], $data['start_date'],
+            $data['end_date'], $data['exercises'] ?? null, $data['notes'] ?? null, $id
+        ]);
+    }
+
+    public function delete($id) {
+        $sql = "UPDATE recurring_schedules SET status = 'Hủy' WHERE id = ?";
+        $stmt = $this->pdo->prepare($sql);
+        return $stmt->execute([$id]);
+    }
 }
+?>
